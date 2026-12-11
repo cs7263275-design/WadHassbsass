@@ -1,0 +1,512 @@
+@model Property
+
+@{
+    ViewData["Title"] = Model.Title;
+
+    var images = Model.Images?
+        .OrderBy(x => x.SortOrder)
+        .ToList() ?? new List<PropertyImage>();
+
+    var canManage = User.IsInRole("Admin") ||
+        (User.IsInRole("Agent") &&
+         Model.AgentId == User.FindFirst(
+             System.Security.Claims.ClaimTypes.NameIdentifier)?.Value);
+
+    var tourUrl = Model.VirtualTourUrl?.Trim();
+
+    var hasTour = Uri.TryCreate(
+        tourUrl,
+        UriKind.Absolute,
+        out var parsedTourUrl)
+        && (parsedTourUrl.Scheme == Uri.UriSchemeHttps
+            || parsedTourUrl.Scheme == Uri.UriSchemeHttp);
+
+    var tourEmbedUrl = tourUrl;
+
+    // تحويل روابط Kuula إلى صيغة التضمين
+    if (hasTour &&
+        (parsedTourUrl!.Host.Equals(
+            "kuula.co",
+            StringComparison.OrdinalIgnoreCase) ||
+         parsedTourUrl.Host.EndsWith(
+            ".kuula.co",
+            StringComparison.OrdinalIgnoreCase)))
+    {
+        var path = parsedTourUrl.AbsolutePath;
+
+        if (path.StartsWith(
+            "/share/",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            tourEmbedUrl = "https://kuula.co/embed/" +
+                path.Substring("/share/".Length) +
+                parsedTourUrl.Query;
+        }
+    }
+}
+
+<div class="container py-5" dir="rtl">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- الترويسة -->
+    <div class="d-flex justify-content-between flex-wrap gap-3 mb-4">
+        <div>
+            <span class="eyebrow text-muted">
+                @Model.Reference
+            </span>
+
+            <h1 class="mb-1">@Model.Title</h1>
+
+            <p class="text-muted mb-0">
+                <i class="bi bi-geo-alt"></i>
+                @Model.State، @Model.City، @Model.Neighborhood
+            </p>
+        </div>
+
+        <div class="price fs-2 text-success fw-bold align-self-center">
+            @Model.Price.ToString("N0") @Model.Currency
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- المحتوى الرئيسي -->
+        <div class="col-lg-8">
+
+            <!-- معرض صور العقار -->
+            <div id="gallery"
+                 class="carousel slide shadow-sm rounded overflow-hidden"
+                 data-bs-ride="carousel">
+
+                <div class="carousel-inner">
+                    @for (int i = 0; i < Math.Max(images.Count, 1); i++)
+                    {
+                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                            <img class="detail-img w-100"
+                                 style="object-fit:cover;height:450px;"
+                                 src="@(images.Count == 0
+                                     ? "/img/placeholder.svg"
+                                     : images[i].Path)"
+                         alt="صورة العقار" />
+                </div>
+            }
+        </div>
+
+        @if (images.Count > 1)
+        {
+            <button class="carousel-control-prev"
+                    type="button"
+                    data-bs-target="#gallery"
+                    data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"
+                      aria-hidden="true"></span>
+                <span class="visually-hidden">السابق</span>
+            </button>
+
+            <button class="carousel-control-next"
+                    type="button"
+                    data-bs-target="#gallery"
+                    data-bs-slide="next">
+                <span class="carousel-control-next-icon"
+                      aria-hidden="true"></span>
+                <span class="visually-hidden">التالي</span>
+            </button>
+        }
+    </div>
+
+    <!-- المواصفات والوصف -->
+    <div class="info-card mt-4 p-4 shadow-sm rounded">
+        <h3 class="mb-3">المواصفات</h3>
+
+        <div class="row g-3 text-center mb-4">
+
+            <div class="col-6 col-md-3">
+                <div class="p-2 border rounded bg-light">
+                    <span class="d-block text-muted small">
+                        المساحة
+                    </span>
+                    <strong>@Model.Area م²</strong>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="p-2 border rounded bg-light">
+                    <span class="d-block text-muted small">
+                        الغرف
+                    </span>
+                    <strong>@Model.Bedrooms</strong>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="p-2 border rounded bg-light">
+                    <span class="d-block text-muted small">
+                        الحمامات
+                    </span>
+                    <strong>@Model.Bathrooms</strong>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="p-2 border rounded bg-light">
+                    <span class="d-block text-muted small">
+                        الطوابق
+                    </span>
+                    <strong>@Model.Floors</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <hr />
+
+        <h3 class="mt-4 mb-3">الوصف</h3>
+
+        <p class="preserve text-secondary"
+           style="line-height:1.8;">
+            @Model.Description
+        </p>
+    </div>
+
+    <!-- فيديوهات العقار -->
+    @if (Model.Videos != null && Model.Videos.Any())
+    {
+        <section class="card shadow-sm mt-4">
+            <div class="card-body">
+                <h4 class="mb-3">🎬 فيديوهات العقار</h4>
+
+                <div class="row g-3">
+                    @foreach (var video in Model.Videos)
+                    {
+                        <div class="col-md-6">
+
+                            <video controls
+                                   preload="metadata"
+                                   playsinline
+                                   class="w-100 rounded"
+                                   style="max-height:350px;background:#000;">
+                                <source src="@video.Url"
+                                        type="video/mp4" />
+                                متصفحك لا يدعم تشغيل الفيديو.
+                            </video>
+
+                            @if (canManage)
+                            {
+                                <form asp-controller="Properties"
+                                      asp-action="RemoveVideo"
+                                      method="post"
+                                      class="mt-2"
+                                      onsubmit="return confirm('هل أنت متأكد من حذف هذا الفيديو؟');">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@video.Id" />
+
+                                    <button type="submit"
+                                            class="btn btn-outline-danger btn-sm w-100">
+                                        <i class="bi bi-trash"></i>
+                                        حذف الفيديو
+                                    </button>
+                                </form>
+                            }
+
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+    }
+
+    <!-- الجولة الافتراضية 360 -->
+    @if (hasTour)
+    {
+        <div class="info-card mt-4 p-4 shadow-sm rounded">
+
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="bi bi-badge-vr fs-3 text-success"></i>
+
+                <h3 class="mb-0">
+                    الجولة الافتراضية 360°
+                </h3>
+            </div>
+
+            <p class="text-muted">
+                استكشف العقار بصورة تفاعلية،
+                وتجوّل داخل المساحات قبل المعاينة.
+            </p>
+
+            <div class="ratio ratio-16x9 rounded overflow-hidden border">
+                <iframe src="@tourEmbedUrl"
+                        title="الجولة الافتراضية للعقار"
+                        loading="lazy"
+                        allow="fullscreen; gyroscope; accelerometer; xr-spatial-tracking"
+                        allowfullscreen
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        style="border:0;">
+                </iframe>
+            </div>
+
+            <div class="mt-3">
+                <a href="@tourUrl"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-brand">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                    فتح الجولة الافتراضية
+                </a>
+            </div>
+
+            <p class="small text-muted mt-3 mb-0">
+                إذا لم تظهر الجولة داخل الصفحة،
+                يمكنك فتحها مباشرة باستخدام الزر أعلاه.
+            </p>
+        </div>
+    }
+
+    <!-- خريطة الموقع -->
+    @if (Model.Latitude.HasValue && Model.Longitude.HasValue)
+    {
+        <div class="info-card mt-4 p-4 shadow-sm rounded">
+
+            <h3 class="mb-3">الموقع على الخريطة</h3>
+
+            <div class="rounded overflow-hidden">
+                <iframe title="موقع العقار"
+                        loading="lazy"
+                        style="width:100%;height:320px;border:0;"
+                        src="https://www.openstreetmap.org/export/embed.html?bbox=@(Model.Longitude.Value - 0.008)%2C@(Model.Latitude.Value - 0.008)%2C@(Model.Longitude.Value + 0.008)%2C@(Model.Latitude.Value + 0.008)&amp;layer=mapnik&amp;marker=@Model.Latitude%2C@Model.Longitude">
+                </iframe>
+            </div>
+        </div>
+    }
+
+</div>
+
+<!-- الشريط الجانبي -->
+<aside class="col-lg-4">
+
+    <div class="info-card p-4 shadow-sm rounded sticky-top"
+         style="top:20px;z-index:1020;">
+
+        <h4 class="mb-3">تواصل بشأن العقار</h4>
+
+        <p class="text-muted mb-4">
+            الوكيل:
+            <strong>
+                @(Model.Agent?.DisplayName ?? "فريق ود حسبو")
+            </strong>
+        </p>
+
+        <!-- مشاركة الرابط -->
+        <button type="button"
+                class="btn btn-outline-dark w-100 mb-3"
+                onclick="navigator.share ? navigator.share({title: document.title, url: location.href}) : navigator.clipboard.writeText(location.href)">
+            <i class="bi bi-share"></i>
+            مشاركة الرابط
+        </button>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <!-- المفضلة -->
+            <form asp-controller="Engagement"
+                  asp-action="Favorite"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                <button type="submit"
+                        class="btn btn-outline-danger w-100 mb-4">
+                    <i class="bi bi-heart"></i>
+                    إضافة / إزالة من المفضلة
+                </button>
+            </form>
+
+            <!-- الاستفسارات -->
+            <form asp-controller="Engagement"
+                  asp-action="Inquiry"
+                  asp-route-id="@Model.Id"
+                  method="post"
+                  class="mb-4">
+
+                <textarea class="form-control mb-2"
+                          name="message"
+                          required
+                          maxlength="2000"
+                          rows="3"
+                          placeholder="اكتب استفسارك هنا..."></textarea>
+
+                <button type="submit"
+                        class="btn btn-brand w-100">
+                    إرسال استفسار
+                </button>
+            </form>
+
+            <!-- طلب المعاينة -->
+            <form asp-controller="Engagement"
+                  asp-action="Appointment"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                <label class="form-label small fw-bold">
+                    وقت المعاينة المقترح
+                </label>
+
+                <input type="datetime-local"
+                       name="startsAt"
+                       required
+                       class="form-control mb-2" />
+
+                <button type="submit"
+                        class="btn btn-gold w-100">
+                    طلب معاينة
+                </button>
+            </form>
+        }
+        else
+        {
+            <a class="btn btn-brand w-100 mb-3"
+               asp-controller="Account"
+               asp-action="Login">
+                سجل الدخول للتواصل
+            </a>
+        }
+
+        <!-- أدوات الإدارة -->
+        @if (canManage)
+        {
+            <hr class="my-4" />
+
+            <h5 class="text-danger mb-3">
+                أدوات الإدارة
+            </h5>
+
+            <div class="d-flex gap-2 mb-4">
+                <a class="btn btn-outline-dark flex-fill"
+                   asp-action="Edit"
+                   asp-route-id="@Model.Id">
+                    تعديل
+                </a>
+
+                <a class="btn btn-outline-danger flex-fill"
+                   asp-action="Delete"
+                   asp-route-id="@Model.Id">
+                    أرشفة
+                </a>
+            </div>
+
+            <!-- رفع الصور -->
+            <form asp-action="Upload"
+                  asp-route-id="@Model.Id"
+                  enctype="multipart/form-data"
+                  method="post"
+                  class="mb-3">
+
+                <label class="form-label small fw-bold">
+                    رفع صور الإعلان
+                </label>
+
+                <input type="file"
+                       multiple
+                       accept="image/*"
+                       name="photos"
+                       class="form-control form-control-sm mb-2" />
+
+                <button type="submit"
+                        class="btn btn-dark btn-sm w-100">
+                    رفع الصور
+                </button>
+            </form>
+
+            <!-- رفع الفيديو -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-body">
+                    <h5 class="mb-3">
+                        🎬 رفع فيديو للعقار
+                    </h5>
+
+                    <form asp-controller="Properties"
+                          asp-action="UploadVideo"
+                          asp-route-id="@Model.Id"
+                          method="post"
+                          enctype="multipart/form-data">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label for="propertyVideo"
+                                   class="form-label">
+                                اختر فيديو MP4
+                            </label>
+
+                            <input type="file"
+                                   id="propertyVideo"
+                                   name="video"
+                                   class="form-control"
+                                   accept="video/mp4,.mp4"
+                                   required />
+
+                            <small class="text-muted">
+                                الحد الأقصى: 100 ميجابايت
+                            </small>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            رفع الفيديو
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- رفع المستندات -->
+            <form asp-controller="Management"
+                  asp-action="UploadDocument"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="mt-4">
+
+                <label class="form-label small fw-bold">
+                    رفع مستند خاص (PDF)
+                </label>
+
+                <input type="hidden"
+                       name="propertyId"
+                       value="@Model.Id" />
+
+                <input type="file"
+                       name="file"
+                       accept="application/pdf"
+                       class="form-control form-control-sm mb-2" />
+
+                <button type="submit"
+                        class="btn btn-dark btn-sm w-100">
+                    رفع المستند
+                </button>
+            </form>
+
+            <a class="btn btn-link w-100 mt-2 text-decoration-none"
+               asp-controller="Management"
+               asp-action="Documents"
+               asp-route-propertyId="@Model.Id">
+                إدارة المستندات المرفقة
+            </a>
+        }
+
+    </div>
+</aside>
+</div>
+</div>

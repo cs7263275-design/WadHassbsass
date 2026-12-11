@@ -1,0 +1,262 @@
+﻿@model List<WadHasabo.RealEstate.Controllers.UserRoleViewModel>
+
+@{
+    ViewData["Title"] = "إدارة الموظفين والمستخدمين";
+}
+
+<div class="container py-5" dir="rtl">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-2" style="color: #0b3d2e;">
+                <i class="bi bi-people-fill"></i>
+                إدارة الموظفين والمستخدمين
+            </h2>
+            <p class="text-muted mb-0">
+                إضافة موظفي الشركة وتحديد صلاحياتهم وإدارة حالة حساباتهم
+            </p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge fs-6 px-3 py-2 rounded-3" style="background-color: #0b3d2e;">
+                <i class="bi bi-people"></i>
+                الإجمالي: @Model.Count
+            </span>
+            <button class="btn text-white fw-bold px-4 rounded-3"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#addEmployeeForm"
+                    aria-expanded="false"
+                    style="background-color: #146c43; border-bottom: 3px solid #d4af37;">
+                <i class="bi bi-person-plus-fill"></i>
+                إضافة موظف جديد
+            </button>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+        </div>
+    }
+
+    <!-- نموذج إضافة موظف جديد -->
+    <div class="collapse mb-4" id="addEmployeeForm">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header text-white py-3 px-4" style="background-color: #0b3d2e; border-bottom: 3px solid #d4af37;">
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-person-plus"></i>
+                    بيانات الموظف الجديد
+                </h5>
+            </div>
+            <div class="card-body p-4 bg-white">
+                <form asp-controller="Users" asp-action="CreateEmployee" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="DisplayName" class="form-label fw-semibold">الاسم الكامل *</label>
+                            <input id="DisplayName" name="DisplayName" type="text" class="form-control" required maxlength="120" placeholder="مثال: أحمد محمد" />
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="Email" class="form-label fw-semibold">البريد الإلكتروني *</label>
+                            <input id="Email" name="Email" type="email" class="form-control text-start" dir="ltr" required placeholder="name@company.com" />
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="Password" class="form-label fw-semibold">كلمة المرور *</label>
+                            <input id="Password" name="Password" type="password" class="form-control text-start" dir="ltr" required minlength="10" placeholder="10 أحرف + رمز" />
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="Role" class="form-label fw-semibold">الصلاحية *</label>
+                            <select id="Role" name="Role" class="form-select" required>
+                                <option value="Agent">وكيل عقاري (Agent)</option>
+                                <option value="Manager">مشرف (Manager)</option>
+                                <option value="Employee">موظف (Employee)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-toggle="collapse" data-bs-target="#addEmployeeForm">
+                            إلغاء
+                        </button>
+                        <button type="submit" class="btn text-white fw-bold px-4 rounded-3" style="background-color: #0b3d2e;">
+                            حفظ وإضافة الموظف
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- جدول الموظفين والمستخدمين -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-body p-3 p-md-4">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-end mb-0">
+                    <thead class="text-white" style="background-color: #0b3d2e;">
+                        <tr>
+                            <th class="py-3 px-3">الاسم</th>
+                            <th>البريد الإلكتروني</th>
+                            <th>الصلاحية</th>
+                            <th class="text-center">الحالة</th>
+                            <th class="text-center">الإجراءات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            var roleList = user.Roles
+                                .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+                            var isSuperAdmin = roleList.Contains("SuperAdmin");
+                            var isCompanyAdmin = roleList.Contains("CompanyAdmin");
+                            var isAdmin = roleList.Contains("Admin");
+                            var isManager = roleList.Contains("Manager");
+                            var isAgent = roleList.Contains("Agent");
+                            var isEmployee = roleList.Contains("Employee");
+                            var isCustomer = roleList.Contains("Customer");
+                            var isProtected = isSuperAdmin || isCompanyAdmin || isAdmin;
+
+                            <tr>
+                                <td class="fw-semibold px-3">
+                                    <i class="bi bi-person-circle text-secondary ms-2"></i>
+                                    @user.DisplayName
+                                </td>
+
+                                <td dir="ltr" class="text-end">
+                                    <span class="text-muted">@user.Email</span>
+                                </td>
+
+                                <td>
+                                    @if (isSuperAdmin)
+                                    {
+                                        <span class="badge bg-dark">
+                                            <i class="bi bi-shield-fill-check"></i>
+                                            المدير العام
+                                        </span>
+                                    }
+                                    else if (isCompanyAdmin || isAdmin)
+                                    {
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-shield-lock"></i>
+                                            مدير الشركة
+                                        </span>
+                                    }
+                                    else if (isManager)
+                                    {
+                                        <span class="badge" style="background-color: #b8860b;">
+                                            <i class="bi bi-briefcase"></i>
+                                            مشرف
+                                        </span>
+                                    }
+                                    else if (isAgent)
+                                    {
+                                        <span class="badge bg-primary">
+                                            <i class="bi bi-house-check"></i>
+                                            وكيل عقاري
+                                        </span>
+                                    }
+                                    else if (isEmployee)
+                                    {
+                                        <span class="badge bg-info text-dark">
+                                            <i class="bi bi-person-badge"></i>
+                                            موظف
+                                        </span>
+                                    }
+                                    else if (isCustomer)
+                                    {
+                                        <span class="badge bg-secondary">
+                                            <i class="bi bi-person"></i>
+                                            عميل
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">غير محدد</span>
+                                    }
+                                </td>
+
+                                <td class="text-center">
+                                    @if (user.IsLockedOut)
+                                    {
+                                        <span class="badge bg-danger rounded-pill px-3">معطّل</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success rounded-pill px-3">نشط</span>
+                                    }
+                                </td>
+
+                                <td class="text-center">
+                                    @if (isProtected)
+                                    {
+                                        <span class="text-muted small">حساب محمي</span>
+                                    }
+                                    else
+                                    {
+                                        <div class="d-flex justify-content-center flex-wrap gap-2">
+                                            @if (isCustomer && !isAgent)
+                                            {
+                                                <form asp-controller="Users"
+                                                      asp-action="PromoteToAgent"
+                                                      method="post"
+                                                      onsubmit="return confirm('هل أنت متأكد من تعيين هذا العميل وكيلاً عقارياً؟');">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@user.Id" />
+                                                    <button type="submit" class="btn btn-success btn-sm rounded-3">
+                                                        <i class="bi bi-person-check"></i>
+                                                        تعيين وكيل
+                                                    </button>
+                                                </form>
+                                            }
+
+                                            <form asp-controller="Users"
+                                                  asp-action="ToggleLock"
+                                                  method="post"
+                                                  onsubmit="return confirm('@(user.IsLockedOut ? "هل تريد تفعيل هذا الحساب؟" : "هل تريد تعطيل هذا الحساب ومنعه من الدخول؟")');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@user.Id" />
+                                                <button type="submit" class="btn btn-sm @(user.IsLockedOut ? "btn-outline-success" : "btn-outline-danger") rounded-3">
+                                                    <i class="bi @(user.IsLockedOut ? "bi-unlock" : "bi-lock")"></i>
+                                                    @(user.IsLockedOut ? "تفعيل" : "تعطيل")
+                                                </button>
+                                            </form>
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.Count == 0)
+            {
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-people fs-1 d-block mb-3"></i>
+                    لا يوجد موظفون أو مستخدمون حالياً.
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>

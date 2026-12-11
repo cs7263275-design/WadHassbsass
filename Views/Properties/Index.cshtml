@@ -1,0 +1,120 @@
+@model IEnumerable<Property>
+@{
+    ViewData["Title"] = "تصفح العقارات";
+}
+
+<div class="container py-5">
+    
+    <!-- ترويسة الصفحة -->
+    <div class="section-head mb-4">
+        <h1 class="mb-1">استكشف العقارات</h1>
+        <p class="text-muted">ابحث عن الفرصة المناسبة لك</p>
+    </div>
+
+    <!-- لوحة الفلترة والبحث -->
+    <form method="get" class="filter-panel row g-3 p-4 bg-light rounded shadow-sm mb-4">
+        <div class="col-md-4">
+            <input name="q" class="form-control" placeholder="اسم العقار" value="@Context.Request.Query["q"]" />
+        </div>
+        <div class="col-md-2">
+            <input name="state" class="form-control" placeholder="الولاية" value="@Context.Request.Query["state"]" />
+        </div>
+        <div class="col-md-2">
+            <input name="city" class="form-control" placeholder="المدينة" value="@Context.Request.Query["city"]" />
+        </div>
+        <div class="col-md-2">
+            <select name="kind" class="form-select">
+                <option value="">بيع وإيجار</option>
+                <option value="1" selected="@(Context.Request.Query["kind"] == "1")">بيع</option>
+                <option value="2" selected="@(Context.Request.Query["kind"] == "2")">إيجار</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input name="type" class="form-control" placeholder="نوع العقار" value="@Context.Request.Query["type"]" />
+        </div>
+        <div class="col-md-3">
+            <input name="min" type="number" class="form-control" placeholder="أقل سعر" value="@Context.Request.Query["min"]" />
+        </div>
+        <div class="col-md-3">
+            <input name="max" type="number" class="form-control" placeholder="أعلى سعر" value="@Context.Request.Query["max"]" />
+        </div>
+        <div class="col-md-3">
+            <select name="sort" class="form-select">
+                <option value="new" selected="@(Context.Request.Query["sort"] == "new")">الأحدث</option>
+                <option value="price" selected="@(Context.Request.Query["sort"] == "price")">الأقل سعراً</option>
+                <option value="price_desc" selected="@(Context.Request.Query["sort"] == "price_desc")">الأعلى سعراً</option>
+                <option value="area" selected="@(Context.Request.Query["sort"] == "area")">الأكبر مساحة</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-brand w-100">تطبيق البحث</button>
+        </div>
+    </form>
+
+    <!-- زر الإدارة (إضافة عقار) -->
+    @if (User.IsInRole("Admin") || User.IsInRole("Agent"))
+    {
+        <div class="mb-4">
+            <a class="btn btn-gold shadow-sm" asp-action="Create">
+                + إضافة عقار
+            </a>
+        </div>
+    }
+
+    <!-- نتائج البحث -->
+    <p class="text-muted mb-3">عدد النتائج: <strong>@ViewBag.Count</strong></p>
+
+    @if (!Model.Any())
+    {
+        <!-- واجهة عدم وجود نتائج (Empty State) -->
+        <div class="empty text-center py-5 bg-light rounded shadow-sm border">
+            <h4 class="text-secondary mt-3">لا توجد عقارات مطابقة للبحث.</h4>
+            <p class="text-muted">حاول تغيير أو تقليل شروط الفلترة لظهور نتائج أكثر.</p>
+        </div>
+    }
+    else
+    {
+        <!-- شبكة العقارات -->
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var p in Model)
+            {
+                <partial name="_PropertyCard" model="p" />
+            }
+        </div>
+    }
+
+    <!-- الترقيم (Pagination) -->
+    <div class="d-flex justify-content-center gap-3 mt-5">
+        @if (ViewBag.Page > 1)
+        {
+            <a class="btn btn-outline-dark px-4" 
+               asp-action="Index" 
+               asp-all-route-data="@(new Dictionary<string, string> {
+                   { "page", (ViewBag.Page - 1).ToString() },
+                   { "q", Context.Request.Query["q"].ToString() },
+                   { "state", Context.Request.Query["state"].ToString() },
+                   { "city", Context.Request.Query["city"].ToString() },
+                   { "kind", Context.Request.Query["kind"].ToString() },
+                   { "type", Context.Request.Query["type"].ToString() },
+                   { "min", Context.Request.Query["min"].ToString() },
+                   { "max", Context.Request.Query["max"].ToString() },
+                   { "sort", Context.Request.Query["sort"].ToString() }
+               })">السابق</a>
+        }
+
+        @if (ViewBag.Page * 12 < ViewBag.Count)
+        {
+            <a class="btn btn-brand px-4" 
+               asp-action="Index" 
+               asp-route-page="@(ViewBag.Page + 1)" 
+               asp-route-q="@Context.Request.Query["q"]" 
+               asp-route-state="@Context.Request.Query["state"]" 
+               asp-route-city="@Context.Request.Query["city"]" 
+               asp-route-kind="@Context.Request.Query["kind"]" 
+               asp-route-type="@Context.Request.Query["type"]" 
+               asp-route-min="@Context.Request.Query["min"]" 
+               asp-route-max="@Context.Request.Query["max"]" 
+               asp-route-sort="@Context.Request.Query["sort"]">التالي</a>
+        }
+    </div>
+</div>

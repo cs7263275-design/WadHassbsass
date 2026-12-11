@@ -1,0 +1,119 @@
+@{
+    ViewData["Title"] = "لوحة التحكم";
+}
+
+<div class="container py-5">
+    <!-- قسم الترويسة وزر الإضافة -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="eyebrow text-muted">مركز الإدارة</span>
+            <h1 class="mb-0">لوحة التحكم</h1>
+        </div>
+        <a class="btn btn-gold align-self-start" asp-controller="Properties" asp-action="Create">
+            إضافة عقار
+        </a>
+    </div>
+
+    <!-- قسم الإحصائيات (الكروت العلوية) -->
+    <div class="row g-3 mt-3">
+        @foreach (var item in new[] {
+            ("العقارات", ViewBag.Total),
+            ("المتاحة", ViewBag.Available),
+            ("المباعة", ViewBag.Sold),
+            ("المؤجرة", ViewBag.Rented),
+            ("المؤرشفة", ViewBag.Archived),
+            ("الاستفسارات الجديدة", ViewBag.Inquiries),
+            ("طلبات المعاينة", ViewBag.Appointments),
+            ("الصفقات", ViewBag.Deals)
+        })
+        {
+            <div class="col-6 col-lg-3">
+                <div class="stat-card p-3 shadow-sm rounded">
+                    <span class="text-secondary">@item.Item1</span>
+                    <h2 class="mt-2 mb-0">@item.Item2</h2>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- قسم الرسوم البيانية والمعلومات المالية -->
+    <div class="row g-4 mt-4">
+        <!-- الرسم البياني -->
+        <div class="col-lg-7">
+            <div class="info-card p-4 shadow-sm rounded h-100">
+                <h3 class="mb-3">العقارات حسب النوع</h3>
+                <canvas id="typeChart" height="170"></canvas>
+            </div>
+        </div>
+
+        <!-- القيم المالية وروابط الإدارة السريعة -->
+        <div class="col-lg-5">
+            <div class="info-card p-4 shadow-sm rounded h-100">
+                <h3 class="mb-3">القيم المالية (SDG أو عملات العقود)</h3>
+                <p>إجمالي قيمة صفقات البيع المكتملة: <strong class="text-success">@ViewBag.Sales</strong></p>
+                <p>إجمالي العمولات المكتملة: <strong class="text-success">@ViewBag.Commissions</strong></p>
+
+                <div class="alert alert-warning p-2 mt-3">
+                    <small class="text-dark">
+                        <i class="bi bi-exclamation-triangle"></i> تنبيه: لا تجمع القيم بين عملات مختلفة في بيئة الإنتاج.
+                    </small>
+                </div>
+
+                <hr class="my-4" />
+
+                <!-- أزرار الإجراءات السريعة -->
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Management" asp-action="Inquiries" class="btn btn-outline-dark">الاستفسارات</a>
+                    <a asp-controller="Management" asp-action="Appointments" class="btn btn-outline-dark">المعاينات</a>
+                    <a asp-controller="Management" asp-action="Deals" class="btn btn-outline-dark">الصفقات</a>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Properties" asp-action="Archive" class="btn btn-outline-danger">الأرشيف</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const ctx = document.getElementById('typeChart').getContext('2d');
+
+            // تهيئة الرسم البياني الدائري المجوف (Doughnut)
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: @Html.Raw(ViewBag.Labels ?? "[]"),
+                    datasets: [{
+                        data: @Html.Raw(ViewBag.Values ?? "[]"),
+                        backgroundColor: [
+                            '#173D32', // أخضر داكن
+                            '#C7A45D', // ذهبي
+                            '#8EAA9E', // أخضر فاتح
+                            '#9F7D46', // برونزي
+                            '#DEE8E3'  // رمادي مخضر
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: 'Tajawal, sans-serif' // يفضل تحديد خط يدعم العربية
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

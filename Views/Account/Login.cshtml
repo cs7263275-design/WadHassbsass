@@ -1,0 +1,2 @@
+@model LoginInput
+@{ViewData["Title"]="تسجيل الدخول";}<div class="container py-5"><div class="auth-card"><h2>مرحباً بعودتك</h2><form method="post"><div asp-validation-summary="All" class="text-danger"></div><label>البريد الإلكتروني</label><input asp-for="Email" class="form-control mb-3"/><label>كلمة المرور</label><input asp-for="Password" type="password" class="form-control mb-3"/><button class="btn btn-brand w-100">دخول</button></form><p class="mt-3">ليس لديك حساب؟ <a asp-action="Register">إنشاء حساب</a></p></div></div>

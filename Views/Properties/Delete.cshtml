@@ -1,0 +1,22 @@
+@model Property
+@{
+    ViewData["Title"] = "تأكيد الأرشفة";
+}
+
+<div class="container py-5">
+    <div class="info-card p-4 shadow-sm rounded">
+        <h2 class="text-danger mb-3">أرشفة العقار</h2>
+        <p class="mb-4">
+            هل تريد أرشفة <strong>«@Model.Title»</strong>؟ 
+            <br />
+            <span class="text-muted">لن يتم حذف الصور أو البيانات نهائياً.</span>
+        </p>
+
+        <form method="post" asp-action="Delete" asp-route-id="@Model.Id">
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">تأكيد الأرشفة</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-light border">تراجع</a>
+            </div>
+        </form>
+    </div>
+</div>

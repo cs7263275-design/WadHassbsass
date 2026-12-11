@@ -1,0 +1,2 @@
+@model IEnumerable<Inquiry>
+<div class="container py-5"><h1>الاستفسارات</h1>@foreach(var x in Model){<div class="info-card mb-3"><h5>@x.Property.Title</h5><p class="preserve">@x.Message</p><small>@x.CreatedAt</small>@if(!x.IsRead){<form asp-action="ReadInquiry" method="post"><input type="hidden" name="id" value="@x.Id"/><button class="btn btn-brand btn-sm">تمت القراءة</button></form>}</div>}</div>

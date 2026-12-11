@@ -1,0 +1,2 @@
+@model IEnumerable<Property>
+@{ViewData["Title"]="الأرشيف";}<div class="container py-5"><h1>العقارات المؤرشفة</h1><div class="table-responsive"><table class="table"><thead><tr><th>المرجع</th><th>العقار</th><th>المدينة</th><th>إجراء</th></tr></thead><tbody>@foreach(var p in Model){<tr><td>@p.Reference</td><td>@p.Title</td><td>@p.City</td><td><form asp-action="Restore" asp-route-id="@p.Id" method="post"><button class="btn btn-brand btn-sm">استرجاع</button></form></td></tr>}</tbody></table></div></div>

@@ -1,0 +1,2 @@
+@model IEnumerable<PropertyDocument>
+<div class="container py-5"><h1>المستندات الخاصة</h1><table class="table"><tr><th>الملف</th><th>التاريخ</th><th>تنزيل</th></tr>@foreach(var x in Model){<tr><td>@x.OriginalName</td><td>@x.UploadedAt</td><td><a asp-action="DownloadDocument" asp-route-id="@x.Id" class="btn btn-brand btn-sm">تنزيل آمن</a></td></tr>}</table></div>

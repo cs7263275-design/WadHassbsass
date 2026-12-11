@@ -1,0 +1,211 @@
+@model IEnumerable<Deal>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "الصفقات";
+
+    var properties =
+        ViewBag.AvailableProperties as List<SelectListItem>
+        ?? new List<SelectListItem>();
+
+    var customers =
+        ViewBag.Customers as List<SelectListItem>
+        ?? new List<SelectListItem>();
+}
+
+<div class="container py-5" dir="rtl">
+
+    <h1 class="fw-bold mb-4">
+        <i class="bi bi-file-earmark-check text-primary"></i>
+        الصفقات
+    </h1>
+
+    <div class="info-card mb-4">
+
+        <h4 class="fw-bold mb-3">
+            إنشاء صفقة
+        </h4>
+
+        <form asp-controller="Management"
+              asp-action="CreateDeal"
+              method="post"
+              class="row g-3">
+
+            @Html.AntiForgeryToken()
+
+            <!-- Property dropdown -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">
+                    العقار
+                </label>
+
+                <select name="propertyId"
+                        class="form-select"
+                        required>
+
+                    <option value="">
+                        -- اختر العقار --
+                    </option>
+
+                    @foreach (var property in properties)
+                    {
+                        <option value="@property.Value">
+                            @property.Text
+                        </option>
+                    }
+
+                </select>
+            </div>
+
+            <!-- Customer dropdown -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">
+                    العميل
+                </label>
+
+                <select name="customerId"
+                        class="form-select"
+                        required>
+
+                    <option value="">
+                        -- اختر العميل --
+                    </option>
+
+                    @foreach (var customer in customers)
+                    {
+                        <option value="@customer.Value">
+                            @customer.Text
+                        </option>
+                    }
+
+                </select>
+            </div>
+
+            <!-- Amount -->
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">
+                    قيمة الصفقة
+                </label>
+
+                <input name="amount"
+                       type="number"
+                       min="1"
+                       step="0.01"
+                       required
+                       class="form-control"
+                       placeholder="القيمة" />
+            </div>
+
+            <!-- Commission -->
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">
+                    العمولة
+                </label>
+
+                <input name="commission"
+                       type="number"
+                       min="0"
+                       step="0.01"
+                       required
+                       class="form-control"
+                       placeholder="العمولة" />
+            </div>
+
+            <!-- Submit -->
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit"
+                        class="btn btn-brand w-100">
+                    <i class="bi bi-plus-circle"></i>
+                    إضافة
+                </button>
+            </div>
+
+        </form>
+
+        @if (!properties.Any())
+        {
+            <div class="alert alert-warning mt-3 mb-0">
+                لا توجد عقارات متاحة لإنشاء صفقة حالياً.
+            </div>
+        }
+
+        @if (!customers.Any())
+        {
+            <div class="alert alert-warning mt-3 mb-0">
+                لا توجد حسابات عملاء مسجلة حالياً.
+            </div>
+        }
+
+    </div>
+
+    <!-- Existing deals -->
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>العقار</th>
+                    <th>القيمة</th>
+                    <th>العمولة</th>
+                    <th>الحالة</th>
+                    <th>إجراء</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var deal in Model)
+                {
+                    <tr>
+
+                        <td>
+                            @deal.Property.Title
+                        </td>
+
+                        <td>
+                            @deal.Amount
+                            @deal.Property.Currency
+                        </td>
+
+                        <td>
+                            @deal.Commission
+                        </td>
+
+                        <td>
+                            @deal.Status
+                        </td>
+
+                        <td>
+                            @if (deal.Status == DealStatus.Pending)
+                            {
+                                <form asp-controller="Management"
+                                      asp-action="CompleteDeal"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@deal.Id" />
+
+                                    <button type="submit"
+                                            class="btn btn-gold btn-sm">
+                                        إتمام الصفقة
+                                    </button>
+
+                                </form>
+                            }
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

@@ -1,0 +1,105 @@
+﻿@model WadHasabo.RealEstate.Controllers.CompanySettingsViewModel
+
+@{
+    ViewData["Title"] = "إعدادات الشركة";
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header text-white py-3 d-flex justify-content-between align-items-center" style="background-color: #14532d; border-bottom: 3px solid #d4af37;">
+                        <h4 class="mb-0 fw-bold">
+                            <i class="bi bi-building-gear me-2" style="color: #d4af37;"></i>
+                            إعدادات الشركة
+                        </h4>
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success border border-light">نشطة</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger border border-light">معطّلة</span>
+                        }
+                    </div>
+
+                    <div class="card-body p-4">
+                        <form asp-controller="Companies" asp-action="CompanySettings" method="post" enctype="multipart/form-data">
+                            @Html.AntiForgeryToken()
+
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="Name" class="form-label fw-semibold">اسم الشركة</label>
+                                    <input asp-for="Name" class="form-control" />
+                                    <span asp-validation-for="Name" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Slug" class="form-label fw-semibold">معرّف الشركة (Slug)</label>
+                                    <input asp-for="Slug" class="form-control bg-light" readonly />
+                                    <div class="form-text">يُدار معرّف الشركة بواسطة إدارة المنصة.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Email" class="form-label fw-semibold">البريد الإلكتروني للشركة</label>
+                                    <input asp-for="Email" class="form-control" />
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="PhoneNumber" class="form-label fw-semibold">رقم الهاتف</label>
+                                    <input asp-for="PhoneNumber" class="form-control" />
+                                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-12">
+                                    <label asp-for="Address" class="form-label fw-semibold">العنوان</label>
+                                    <input asp-for="Address" class="form-control" />
+                                    <span asp-validation-for="Address" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-12">
+                                    <label asp-for="Logo" class="form-label fw-semibold">شعار الشركة</label>
+                                    <input asp-for="Logo" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="form-control" />
+                                    <span asp-validation-for="Logo" class="text-danger small"></span>
+                                    <div class="form-text">الحد الأقصى 8 ميجابايت (JPG، PNG، أو WEBP).</div>
+
+                                    @if (!string.IsNullOrWhiteSpace(Model.CurrentLogoUrl))
+                                    {
+                                        <div class="mt-3 d-flex align-items-center gap-3">
+                                            <img src="@Model.CurrentLogoUrl"
+                                                 alt="شعار الشركة الحالي"
+                                                 class="rounded border"
+                                                 style="width: 72px; height: 72px; object-fit: cover;" />
+                                            <span class="text-muted small">الشعار الحالي للشركة</span>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <hr class="my-4" />
+
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <a asp-controller="Management" asp-action="Dashboard" class="btn btn-outline-secondary">
+                                    العودة إلى لوحة التحكم
+                                </a>
+
+                                <button type="submit" class="btn fw-semibold text-white px-4" style="background-color: #14532d; border-color: #14532d;">
+                                    <i class="bi bi-check2-circle me-1" style="color: #d4af37;"></i>
+                                    حفظ إعدادات الشركة
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

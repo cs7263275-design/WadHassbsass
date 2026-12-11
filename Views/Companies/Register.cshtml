@@ -1,0 +1,104 @@
+﻿@model WadHasabo.RealEstate.Controllers.RegisterCompanyViewModel
+@{
+    ViewData["Title"] = "تسجيل شركة عقارية جديدة";
+}
+
+<div class="container py-5" dir="rtl">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="card-header text-white text-center py-4" style="background: linear-gradient(135deg, #0b3d2e, #146c43); border-bottom: 4px solid #d4af37;">
+                    <h2 class="mb-1 fw-bold">تسجيل شركة عقارية جديدة</h2>
+                    <p class="mb-0 text-white-50">انضم إلى منصة ود حسبو السحابية وأدر عقاراتك وموظفيك في مساحة مستقلة وآمنة</p>
+                </div>
+
+                <div class="card-body p-4 p-md-5 bg-white">
+                    <form asp-action="Register" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3" role="alert"></div>
+
+                        <h5 class="fw-bold mb-3 pb-2 border-bottom" style="color: #0b3d2e;">
+                            1. بيانات الشركة
+                        </h5>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label asp-for="CompanyName" class="form-label fw-semibold">اسم الشركة *</label>
+                                <input asp-for="CompanyName" class="form-control" placeholder="مثال: شركة النيل للعقارات" />
+                                <span asp-validation-for="CompanyName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Slug" class="form-label fw-semibold">المعرّف الإنجليزي (Slug) *</label>
+                                <input asp-for="Slug" class="form-control text-start" dir="ltr" placeholder="مثال: nile-realestate" />
+                                <span asp-validation-for="Slug" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="CompanyEmail" class="form-label fw-semibold">البريد الإلكتروني للشركة</label>
+                                <input asp-for="CompanyEmail" class="form-control text-start" dir="ltr" placeholder="info@company.com" />
+                                <span asp-validation-for="CompanyEmail" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="PhoneNumber" class="form-label fw-semibold">رقم الهاتف</label>
+                                <input asp-for="PhoneNumber" class="form-control text-start" dir="ltr" placeholder="+249..." />
+                                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Address" class="form-label fw-semibold">العنوان</label>
+                                <input asp-for="Address" class="form-control" placeholder="المدينة، الحي، الشارع" />
+                                <span asp-validation-for="Address" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Logo" class="form-label fw-semibold">شعار الشركة (اختياري)</label>
+                                <input asp-for="Logo" type="file" accept="image/*" class="form-control" />
+                                <span asp-validation-for="Logo" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold mb-3 pb-2 border-bottom" style="color: #0b3d2e;">
+                            2. بيانات المدير المسؤول (حساب الدخول)
+                        </h5>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label asp-for="AdminDisplayName" class="form-label fw-semibold">اسم المدير المسؤول *</label>
+                                <input asp-for="AdminDisplayName" class="form-control" placeholder="الاسم الكامل" />
+                                <span asp-validation-for="AdminDisplayName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="AdminEmail" class="form-label fw-semibold">البريد الإلكتروني للدخول *</label>
+                                <input asp-for="AdminEmail" class="form-control text-start" dir="ltr" placeholder="admin@company.com" />
+                                <span asp-validation-for="AdminEmail" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Password" class="form-label fw-semibold">كلمة المرور *</label>
+                                <input asp-for="Password" class="form-control text-start" dir="ltr" />
+                                <div class="form-text">لا تقل عن 10 أحرف وتحتوي على رمز (مثل @@ أو #)</div>
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="ConfirmPassword" class="form-label fw-semibold">تأكيد كلمة المرور *</label>
+                                <input asp-for="ConfirmPassword" class="form-control text-start" dir="ltr" />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-lg text-white fw-bold rounded-3" style="background-color: #0b3d2e; border-bottom: 3px solid #d4af37;">
+                                إنشاء حساب الشركة والبدء الآن
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

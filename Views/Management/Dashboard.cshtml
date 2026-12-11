@@ -1,0 +1,644 @@
+﻿@using System.Text.Json
+@using WadHasabo.RealEstate.Models
+
+@{
+    ViewData["Title"] = "لوحة التحكم";
+
+    bool isAdmin = ViewBag.IsAdmin == true;
+
+    int totalProperties = ViewBag.TotalProperties ?? 0;
+    int availableProperties = ViewBag.AvailableProperties ?? 0;
+    int totalAppointments = ViewBag.TotalAppointments ?? 0;
+    int confirmedAppointments = ViewBag.ConfirmedAppointments ?? 0;
+    int totalInquiries = ViewBag.TotalInquiries ?? 0;
+    int unreadInquiries = ViewBag.UnreadInquiries ?? 0;
+    int totalDeals = ViewBag.TotalDeals ?? 0;
+    decimal totalDealValue = ViewBag.TotalDealValue ?? 0m;
+    int totalUsers = ViewBag.TotalUsers ?? 0;
+
+    int unreadNotifications = ViewBag.UnreadNotifications ?? 0;
+
+    var recentActivities =
+        ViewBag.RecentActivities as List<AuditLog>
+        ?? new List<AuditLog>();
+
+    var recentNotifications =
+        ViewBag.RecentNotifications as List<Notification>
+        ?? new List<Notification>();
+
+    var months = (string[])ViewBag.ChartMonths;
+    var dealsData = (int[])ViewBag.ChartDeals;
+    var inquiriesData = (int[])ViewBag.ChartInquiries;
+    var appointmentsData = (int[])ViewBag.ChartAppointments;
+
+    var statusData = new int[]
+    {
+        (int)ViewBag.ChartPropertyAvailable,
+        (int)ViewBag.ChartPropertyReserved,
+        (int)ViewBag.ChartPropertySold,
+        (int)ViewBag.ChartPropertyRented,
+        (int)ViewBag.ChartPropertyUnavailable
+    };
+
+    var listingData = new int[]
+    {
+        (int)ViewBag.ChartSale,
+        (int)ViewBag.ChartRent
+    };
+}
+
+<div class="container py-4" dir="rtl">
+
+    <!-- Dashboard Header -->
+
+    <div class="mb-4">
+        <h2 class="fw-bold">
+            <i class="bi bi-speedometer2 text-primary"></i>
+            لوحة التحكم
+        </h2>
+
+        <p class="text-muted">
+            @(isAdmin
+                ? "نظرة شاملة على أداء منصة ود حسبو للعقارات"
+                : "متابعة عقاراتك واستفسارات عملائك وصفقاتك")
+        </p>
+    </div>
+
+    <!-- Statistics -->
+
+    <div class="row g-3">
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <i class="bi bi-buildings fs-3 text-primary"></i>
+                    <p class="text-muted mt-2 mb-1">
+                        إجمالي العقارات
+                    </p>
+                    <h3 class="fw-bold">@totalProperties</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <i class="bi bi-house-check fs-3 text-success"></i>
+                    <p class="text-muted mt-2 mb-1">
+                        العقارات المتاحة
+                    </p>
+                    <h3 class="fw-bold">@availableProperties</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <i class="bi bi-calendar-event fs-3 text-info"></i>
+                    <p class="text-muted mt-2 mb-1">
+                        المعاينات
+                    </p>
+                    <h3 class="fw-bold">@totalAppointments</h3>
+                    <small class="text-success">
+                        المؤكدة: @confirmedAppointments
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <i class="bi bi-chat-dots fs-3 text-warning"></i>
+                    <p class="text-muted mt-2 mb-1">
+                        الاستفسارات
+                    </p>
+                    <h3 class="fw-bold">@totalInquiries</h3>
+                    <small class="text-danger">
+                        غير المقروءة: @unreadInquiries
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <i class="bi bi-check-circle fs-3 text-success"></i>
+                    <p class="text-muted mt-2 mb-1">
+                        إجمالي الصفقات
+                    </p>
+                    <h3 class="fw-bold">@totalDeals</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <i class="bi bi-cash-stack fs-3 text-primary"></i>
+                    <p class="text-muted mt-2 mb-1">
+                        قيمة الصفقات المسجلة
+                    </p>
+                    <h4 class="fw-bold">
+                        @totalDealValue.ToString("N0")
+                    </h4>
+                    <small class="text-muted">
+                        دون فصل العملات
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        @if (isAdmin)
+        {
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <i class="bi bi-people fs-3 text-info"></i>
+                        <p class="text-muted mt-2 mb-1">
+                            المستخدمون
+                        </p>
+                        <h3 class="fw-bold">@totalUsers</h3>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <i class="bi bi-bell fs-3 text-danger"></i>
+                    <p class="text-muted mt-2 mb-1">
+                        الإشعارات غير المقروءة
+                    </p>
+                    <h3 class="fw-bold">
+                        @unreadNotifications
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-body">
+
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-lightning-charge text-warning"></i>
+                الوصول السريع
+            </h5>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a asp-controller="Properties"
+                   asp-action="Create"
+                   class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i>
+                    إضافة عقار
+                </a>
+
+                <a asp-controller="Management"
+                   asp-action="Appointments"
+                   class="btn btn-outline-primary">
+                    المواعيد
+                </a>
+
+                <a asp-controller="Management"
+                   asp-action="Inquiries"
+                   class="btn btn-outline-primary">
+                    الاستفسارات
+                </a>
+
+                <a asp-controller="Management"
+                   asp-action="Deals"
+                   class="btn btn-outline-primary">
+                    الصفقات
+                </a>
+
+                @if (isAdmin)
+                {
+                    <a asp-controller="Management"
+                       asp-action="Users"
+                       class="btn btn-outline-secondary">
+                        إدارة المستخدمين
+                    </a>
+                }
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Charts -->
+
+<section class="container py-4" dir="rtl">
+
+    <h4 class="fw-bold mb-4">
+        <i class="bi bi-bar-chart-line text-primary"></i>
+        التحليلات والرسوم البيانية
+    </h4>
+
+    <div class="row g-4">
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="mb-3">حالات العقارات</h5>
+                    <div style="height:300px">
+                        <canvas id="propertyStatusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="mb-3">البيع والإيجار</h5>
+                    <div style="height:300px">
+                        <canvas id="listingChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="mb-3">الصفقات والاستفسارات</h5>
+                    <div style="height:300px">
+                        <canvas id="activityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="mb-3">المعاينات الشهرية</h5>
+                    <div style="height:300px">
+                        <canvas id="appointmentsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Latest Activities -->
+
+<section class="container py-4" dir="rtl">
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-clock-history text-primary"></i>
+                أحدث الأنشطة
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            @if (recentActivities.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>العملية</th>
+                                <th>نوع السجل</th>
+                                <th>رقم السجل</th>
+                                <th>التاريخ والوقت (UTC)</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var activity in recentActivities)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-primary">
+                                            @activity.Action
+                                        </span>
+                                    </td>
+
+                                    <td>@activity.Entity</td>
+
+                                    <td>@activity.EntityId</td>
+
+                                    <td>
+                                        @activity.At.ToString("yyyy/MM/dd HH:mm")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+
+                    <i class="bi bi-clock-history fs-1 text-muted"></i>
+
+                    <p class="text-muted mt-3 mb-0">
+                        لا توجد أنشطة مسجلة حتى الآن.
+                    </p>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+</section>
+
+<!-- Notification Center -->
+
+<section class="container py-4" dir="rtl">
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3
+            d-flex justify-content-between
+            align-items-center flex-wrap gap-2">
+
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-bell text-primary"></i>
+                مركز الإشعارات
+            </h5>
+
+            <span class="badge bg-danger">
+                غير المقروءة: @unreadNotifications
+            </span>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            @if (recentNotifications.Any())
+            {
+                <div class="list-group list-group-flush">
+
+                    @foreach (var notification in recentNotifications)
+                    {
+                        <div class="list-group-item py-3
+                            @(notification.Read ? "" : "bg-light")">
+
+                            <div class="d-flex
+                                justify-content-between
+                                align-items-start
+                                flex-wrap gap-3">
+
+                                <div class="flex-grow-1">
+
+                                    <div class="fw-semibold">
+                                        @notification.Text
+                                    </div>
+
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock"></i>
+                                        @notification.CreatedAt.ToString("yyyy/MM/dd HH:mm")
+                                        UTC
+                                    </small>
+
+                                </div>
+
+                                <div class="d-flex align-items-center
+                                    flex-wrap gap-2">
+
+                                    @if (!notification.Read)
+                                    {
+                                        <span class="badge bg-primary">
+                                            جديد
+                                        </span>
+
+                                        <form asp-controller="Management"
+                                              asp-action="MarkNotificationRead"
+                                              method="post"
+                                              class="m-0">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@notification.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-success">
+
+                                                <i class="bi bi-check2-circle"></i>
+                                                تحديد كمقروء
+
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            <i class="bi bi-check2-all"></i>
+                                            مقروء
+                                        </span>
+                                    }
+
+                                </div>
+
+                            </div>
+                        </div>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+
+                    <i class="bi bi-bell-slash fs-1 text-muted"></i>
+
+                    <p class="text-muted mt-3 mb-0">
+                        لا توجد إشعارات حالياً.
+                    </p>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+</section>
+
+<!-- Chart.js -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        if (typeof Chart === "undefined") {
+            console.error("تعذر تحميل مكتبة Chart.js");
+            return;
+        }
+
+        const months =
+                @Html.Raw(JsonSerializer.Serialize(months));
+
+        const deals =
+                @Html.Raw(JsonSerializer.Serialize(dealsData));
+
+        const inquiries =
+                @Html.Raw(JsonSerializer.Serialize(inquiriesData));
+
+        const appointments =
+                @Html.Raw(JsonSerializer.Serialize(appointmentsData));
+
+        const statuses =
+                @Html.Raw(JsonSerializer.Serialize(statusData));
+
+        const listings =
+                @Html.Raw(JsonSerializer.Serialize(listingData));
+
+        Chart.defaults.font.family =
+            "Tahoma, Arial, sans-serif";
+
+        Chart.defaults.plugins.legend.position = "bottom";
+
+        new Chart(
+            document.getElementById("propertyStatusChart"),
+            {
+                type: "doughnut",
+                data: {
+                    labels: [
+                        "متاح",
+                        "محجوز",
+                        "مباع",
+                        "مؤجر",
+                        "غير متاح"
+                    ],
+                    datasets: [{
+                        data: statuses,
+                        backgroundColor: [
+                            "#16a34a",
+                            "#eab308",
+                            "#2563eb",
+                            "#9333ea",
+                            "#64748b"
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            }
+        );
+
+        new Chart(
+            document.getElementById("listingChart"),
+            {
+                type: "bar",
+                data: {
+                    labels: ["بيع", "إيجار"],
+                    datasets: [{
+                        label: "عدد العقارات",
+                        data: listings,
+                        backgroundColor: [
+                            "#0d9488",
+                            "#6366f1"
+                        ],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+        new Chart(
+            document.getElementById("activityChart"),
+            {
+                type: "line",
+                data: {
+                    labels: months,
+                    datasets: [
+                        {
+                            label: "الصفقات المسجلة",
+                            data: deals,
+                            borderColor: "#0d9488",
+                            backgroundColor: "#0d9488",
+                            tension: 0.3
+                        },
+                        {
+                            label: "الاستفسارات",
+                            data: inquiries,
+                            borderColor: "#f59e0b",
+                            backgroundColor: "#f59e0b",
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+        new Chart(
+            document.getElementById("appointmentsChart"),
+            {
+                type: "bar",
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: "المعاينات المنشأة",
+                        data: appointments,
+                        backgroundColor: "#2563eb",
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+    });
+</script>
